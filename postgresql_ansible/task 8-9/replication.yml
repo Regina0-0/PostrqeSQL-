@@ -1,0 +1,15 @@
+- name: create replication user
+  postgresql_user:
+    name: mimi
+    password: 1234
+    role_attr_flags: REPLICATION,LOGIN
+    state: present
+  become_user: postgres
+  become: yes
+
+- name: allow replication connection from replica
+  lineinfile:
+    path: /etc/postgresql/16/main/pg_hba.conf
+    line: "host    replication     mimi     192.168.122.216/24    md5"
+    insertafter: EOF
+  notify: restart postgresql

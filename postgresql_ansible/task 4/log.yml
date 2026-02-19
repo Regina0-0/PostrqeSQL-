@@ -1,0 +1,13 @@
+- name: enable query logging
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/16/main/postgresql.conf
+    regexp: "^{{ item.param }}"
+    line: "{{ item.param }} = {{ item.value }}"
+    state: present
+  loop:
+    - { param: 'log_statement', value: "'all'" }
+    - { param: 'log_min_duration_statement', value: '0' }
+    - { param: 'log_line_prefix', value: "'%m [%p] %u@%d '" }
+    - { param: 'log_directory', value: "'/var/log/postgresql'" }
+    - { param: 'log_filename', value: "'postgresql-%Y-%m-%d_%H%M%S.log'" }
+  notify: restart postgresql

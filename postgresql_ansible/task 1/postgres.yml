@@ -1,0 +1,56 @@
+    # добавлеям ключ  офиц репозитория
+    - name: get pgdg key
+      get_url:
+        url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+        dest: /tmp/ACCC4CF8.asc
+
+    - name: add postgresql apt key via gpg
+      command: |
+        gpg --batch --yes --dearmor -o /usr/share/keyrings/postgresql.gpg /tmp/ACCC4CF8.asc
+      args:
+        creates: /usr/share/keyrings/postgresql.gpg
+    # добавляем репозиторий
+    - name: add repository
+      copy:
+        dest: /etc/apt/sources.list.d/pgdg.list
+        content: |
+          deb [signed-by=/usr/share/keyrings/postgresql.gpg] http://apt.postgresql.org/pub/repos/apt {{ ansible_distribution_release }}-pgdg main
+
+    # установка посгри
+    - name: install postgres
+      apt:
+        name:
+          - postgresql-16
+          - postgresql-client-16
+        update_cache: yes
+        state: present
+
+    # создаем папку для хранения данных
+    - name: create /pg_data/16 folder
+      file:
+        path: /pg_data/16
+        state: directory
+        owner: postgres
+        group: postgres
+        mode: 0700
+
+    # останавливаем службу перед инит 
+    - name: stop postgresql service
+      systemd:
+        name: postgresql
+        state: stopped
+
+    # инициализация бд
+    - name: initialize
+      command: /usr/lib/postgresql/16/bin/initdb -D /pg_data/16
+      become_user: postgres
+      become: yes
+      args:
+        creates: /pg_data/16/PG_VERSION
+
+    # запуск посгри
+    - name: start service
+      systemd:
+        name: postgresql
+        state: started
+        enabled: yes

@@ -1,0 +1,21 @@
+- hosts: maymay
+  become: yes
+  
+  tasks:
+    - name: install PostgreSQL
+      include_tasks: task 1/postgres.yml
+
+    - name: create user and database
+      include_tasks: task 3.1-2/create_user.yml
+    
+    - name: mobules
+      include_tasks: task 3.1-2/modules.yml
+    
+    - name: log
+      include_tasks: task 4/log.yml
+
+    - name: replica
+      include_tasks: task 8-9/replication.yml
+      
+  handlers:
+    - include_tasks: handlers.yml

@@ -1,0 +1,35 @@
+- name: install psycopg2
+  apt:
+    name: python3-psycopg2
+    state: present
+  become: yes
+
+#создает базу данных 
+
+- name: create database bench
+  community.postgresql.postgresql_db:
+    name: bench
+    state: present
+  become_user: postgres
+
+#создает пользователя
+
+- name: create user pgbench
+  community.postgresql.postgresql_user:
+    db: bench
+    name: pgbench
+    password: "1234"
+    role_attr_flags: CREATEDB
+    state: present
+  become_user: postgres
+
+#назначает пользователю права на бд
+
+- name: grant all privileges on database bench to pgbench
+  community.postgresql.postgresql_privs:
+    db: bench
+    role: pgbench
+    type: database
+    privs: ALL
+    state: present
+  become_user: postgres
